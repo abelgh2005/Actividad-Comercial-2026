@@ -1,0 +1,489 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Resumen Ejecutivo — Actividad Comercial 1Q 2026</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@300;400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<style>
+:root {
+  --bg: #F7F6F3;
+  --surface: #FFFFFF;
+  --surface2: #F0EEE9;
+  --border: #E2DED7;
+  --text: #1A1917;
+  --text2: #6B6760;
+  --text3: #A09C97;
+  --green: #2D6A1F;
+  --green-bg: #EAF3DE;
+  --red: #8B1A1A;
+  --red-bg: #FCEBEB;
+  --blue: #0C3D7A;
+  --blue-bg: #E6F1FB;
+  --amber: #7A4A00;
+  --amber-bg: #FFF3DC;
+  --accent: #1A1917;
+  --font: 'IBM Plex Sans', sans-serif;
+  --mono: 'IBM Plex Mono', monospace;
+  --radius: 6px;
+  --radius-lg: 10px;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: var(--font); background: var(--bg); color: var(--text); min-height: 100vh; }
+
+header {
+  background: var(--text);
+  color: #fff;
+  padding: 20px 32px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 2px solid #333;
+}
+.header-left { display: flex; flex-direction: column; gap: 2px; }
+.header-title { font-size: 16px; font-weight: 600; letter-spacing: -.3px; }
+.header-sub { font-size: 12px; color: #999; font-family: var(--mono); }
+.header-badge {
+  background: #CAFF6E; color: #0F2400; font-size: 11px; font-weight: 600;
+  padding: 4px 12px; border-radius: 99px; font-family: var(--mono); letter-spacing: .05em;
+}
+
+.wrap { max-width: 1100px; margin: 0 auto; padding: 24px 24px 48px; }
+
+.filters-bar {
+  background: var(--surface);
+  border: 0.5px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 14px 18px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+  margin-bottom: 20px;
+}
+.filter-group { display: flex; align-items: center; gap: 6px; }
+.filter-label { font-size: 10px; font-weight: 600; color: var(--text3); text-transform: uppercase; letter-spacing: .08em; font-family: var(--mono); }
+select {
+  font-family: var(--font); font-size: 12px; color: var(--text);
+  background: var(--bg); border: 0.5px solid var(--border);
+  border-radius: var(--radius); padding: 6px 10px; outline: none;
+  cursor: pointer; transition: border-color .15s;
+}
+select:hover { border-color: #aaa; }
+select:focus { border-color: var(--text); }
+.reset-btn {
+  font-family: var(--font); font-size: 11px; color: var(--text2);
+  background: transparent; border: 0.5px solid var(--border);
+  border-radius: var(--radius); padding: 6px 14px; cursor: pointer; transition: all .15s;
+  margin-left: auto;
+}
+.reset-btn:hover { background: var(--surface2); color: var(--text); }
+
+.kpis { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 12px; margin-bottom: 20px; }
+.kpi {
+  background: var(--surface); border: 0.5px solid var(--border);
+  border-radius: var(--radius-lg); padding: 16px 18px; position: relative; overflow: hidden;
+}
+.kpi::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 2px; background: var(--kpi-color, var(--border)); }
+.kpi-label { font-size: 10px; font-weight: 600; color: var(--text3); text-transform: uppercase; letter-spacing: .08em; margin-bottom: 6px; font-family: var(--mono); }
+.kpi-value { font-size: 28px; font-weight: 300; color: var(--kpi-color, var(--text)); line-height: 1; margin-bottom: 4px; }
+.kpi-sub { font-size: 11px; color: var(--text2); font-family: var(--mono); }
+
+.charts-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 20px; }
+.chart-card {
+  background: var(--surface); border: 0.5px solid var(--border);
+  border-radius: var(--radius-lg); padding: 18px;
+}
+.card-label { font-size: 10px; font-weight: 600; color: var(--text3); text-transform: uppercase; letter-spacing: .08em; margin-bottom: 12px; font-family: var(--mono); }
+.legend { display: flex; gap: 14px; margin-bottom: 10px; }
+.legend span { font-size: 11px; color: var(--text2); display: flex; align-items: center; gap: 5px; }
+.ld { width: 10px; height: 10px; border-radius: 2px; display: inline-block; }
+.chart-wrap { position: relative; width: 100%; }
+
+.tbl-card {
+  background: var(--surface); border: 0.5px solid var(--border);
+  border-radius: var(--radius-lg); overflow: hidden;
+}
+.tbl-header {
+  padding: 14px 18px 10px;
+  display: flex; align-items: center; justify-content: space-between;
+  border-bottom: 0.5px solid var(--border);
+}
+.tbl-title { font-size: 10px; font-weight: 600; color: var(--text3); text-transform: uppercase; letter-spacing: .08em; font-family: var(--mono); }
+.tbl-scroll { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; font-size: 12px; min-width: 760px; }
+thead th {
+  font-size: 10px; font-weight: 600; color: var(--text3); text-transform: uppercase;
+  letter-spacing: .06em; font-family: var(--mono);
+  padding: 10px 14px; text-align: right; border-bottom: 0.5px solid var(--border);
+  background: var(--bg); white-space: nowrap;
+}
+thead th.tl { text-align: left; }
+tbody td {
+  padding: 8px 14px; border-bottom: 0.5px solid var(--border);
+  text-align: right; color: var(--text); vertical-align: middle;
+}
+tbody td.tl { text-align: left; }
+tbody tr:last-child td { border-bottom: none; }
+tbody tr:hover td { background: var(--bg); }
+.sub-row td { background: var(--surface2); font-size: 11px; border-top: 0.5px solid var(--border); }
+.sub-row td:first-child { font-weight: 500; color: var(--text2); }
+tfoot td {
+  padding: 10px 14px; text-align: right; font-size: 12px; font-weight: 600;
+  background: var(--text); color: #fff; border-top: 2px solid var(--text);
+}
+tfoot td.tl { text-align: left; }
+
+.pill { display: inline-block; padding: 2px 8px; border-radius: 99px; font-size: 10px; font-weight: 500; font-family: var(--mono); letter-spacing: .02em; }
+.pill-d { background: var(--blue-bg); color: var(--blue); }
+.pill-e { background: var(--amber-bg); color: var(--amber); }
+.pill-a { background: #EEF; color: #335; }
+.pill-l { background: var(--green-bg); color: var(--green); }
+.pill-ec { background: #FEF3CD; color: #6B4A00; }
+.pill-v { background: var(--green-bg); color: var(--green); }
+.pill-c { background: var(--red-bg); color: var(--red); }
+
+.bar-mini { display: inline-block; width: 50px; height: 5px; background: var(--border); border-radius: 99px; vertical-align: middle; margin-left: 6px; overflow: hidden; }
+.bar-fill { height: 5px; border-radius: 99px; }
+
+.empty-state { padding: 40px; text-align: center; color: var(--text3); font-size: 13px; }
+.val-pos { color: var(--green); font-weight: 500; }
+.val-neg { color: var(--red); font-weight: 500; }
+.val-neu { color: var(--text2); }
+
+footer { text-align: center; padding: 20px; font-size: 11px; color: var(--text3); font-family: var(--mono); border-top: 0.5px solid var(--border); margin-top: 32px; }
+
+@media (max-width: 700px) {
+  .kpis { grid-template-columns: 1fr 1fr; }
+  .charts-grid { grid-template-columns: 1fr; }
+  header { padding: 14px 16px; }
+  .wrap { padding: 14px; }
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-left">
+    <div class="header-title">Resumen Ejecutivo — Actividad Comercial</div>
+    <div class="header-sub">Grupo Inmobiliario · Enero – Marzo 2026</div>
+  </div>
+  <div class="header-badge">1Q 2026</div>
+</header>
+
+<div class="wrap">
+
+  <div class="filters-bar">
+    <div class="filter-group"><span class="filter-label">Proyecto</span><select id="fProy"><option value="">Todos</option></select></div>
+    <div class="filter-group"><span class="filter-label">Fase</span><select id="fFase"><option value="">Todas</option></select></div>
+    <div class="filter-group"><span class="filter-label">Producto</span><select id="fProd"><option value="">Todos</option></select></div>
+    <div class="filter-group"><span class="filter-label">Tipo</span><select id="fTipo"><option value="">Ambos</option><option value="VENTA">Solo ventas</option><option value="CAÍDA">Solo caídas</option></select></div>
+    <div class="filter-group"><span class="filter-label">Mes</span><select id="fMes"><option value="0">Todos</option><option value="1">Enero</option><option value="2">Febrero</option><option value="3">Marzo</option></select></div>
+    <button class="reset-btn" onclick="resetFilters()">Limpiar filtros ×</button>
+  </div>
+
+  <div class="kpis" id="kpis"></div>
+
+  <div class="charts-grid">
+    <div class="chart-card">
+      <div class="card-label">Actividad mensual por tipo</div>
+      <div class="legend">
+        <span><span class="ld" style="background:#2D6A1F"></span>Ventas brutas</span>
+        <span><span class="ld" style="background:#C0392B"></span>Caídas</span>
+      </div>
+      <div class="chart-wrap" style="height:180px"><canvas id="cMes" role="img" aria-label="Ventas y caídas por mes 1Q26">Actividad comercial enero a marzo 2026.</canvas></div>
+    </div>
+    <div class="chart-card">
+      <div class="card-label">Ventas netas por proyecto</div>
+      <div class="legend"><span><span class="ld" style="background:#0C3D7A"></span>Netas (V − C)</span></div>
+      <div class="chart-wrap" style="height:180px"><canvas id="cProy" role="img" aria-label="Unidades netas por proyecto">Ventas netas por proyecto.</canvas></div>
+    </div>
+  </div>
+
+  <div class="tbl-card">
+    <div class="tbl-header">
+      <div class="tbl-title">Detalle de actividad comercial</div>
+      <div style="font-size:11px;color:var(--text3)" id="rowCount"></div>
+    </div>
+    <div class="tbl-scroll">
+    <table>
+      <thead><tr>
+        <th class="tl" style="width:11%">Proyecto</th>
+        <th class="tl" style="width:6%">Fase</th>
+        <th class="tl" style="width:14%">Producto</th>
+        <th style="width:7%">Mes</th>
+        <th style="width:8%">Tipo</th>
+        <th style="width:7%">Unds.</th>
+        <th style="width:13%">Monto (S/)</th>
+        <th style="width:10%">Neto acum.</th>
+        <th style="width:8%">BP 1Q</th>
+        <th style="width:9%">Cumpl. %</th>
+        <th style="width:7%">Gap</th>
+      </tr></thead>
+      <tbody id="tblBody"></tbody>
+      <tfoot id="tblFoot"></tfoot>
+    </table>
+    </div>
+  </div>
+
+</div>
+
+<footer>Generado con Claude · Datos: Control Comercial + BP 2026 · Actualizado mayo 2026</footer>
+
+<script>
+const MESES={1:'Ene',2:'Feb',3:'Mar'};
+const RAW=[
+  {proy:'ELANT',fase:'F1',prod:'ESTACIONAMIENTO',mes:2,tipo:'VENTA',u:1,m:45871},
+  {proy:'ELANT',fase:'F1',prod:'ESTACIONAMIENTO',mes:3,tipo:'VENTA',u:1,m:38532},
+  {proy:'ELANT',fase:'F2',prod:'DEPARTAMENTO',mes:1,tipo:'VENTA',u:1,m:393578},
+  {proy:'ELANT',fase:'F2',prod:'DEPARTAMENTO',mes:2,tipo:'VENTA',u:2,m:628440},
+  {proy:'ELANT',fase:'F2',prod:'DEPARTAMENTO',mes:3,tipo:'VENTA',u:1,m:556294},
+  {proy:'ELANT',fase:'F2',prod:'DEPOSITO',mes:3,tipo:'VENTA',u:1,m:5505},
+  {proy:'ELANT',fase:'F3',prod:'DEPARTAMENTO',mes:1,tipo:'VENTA',u:1,m:246789},
+  {proy:'ELANT',fase:'F3',prod:'DEPARTAMENTO',mes:2,tipo:'VENTA',u:2,m:581651},
+  {proy:'ELANT',fase:'F3',prod:'DEPARTAMENTO',mes:3,tipo:'VENTA',u:2,m:509174},
+  {proy:'ELANT',fase:'F3',prod:'DEPARTAMENTO',mes:3,tipo:'CAÍDA',u:1,m:323853},
+  {proy:'ELANT',fase:'F3',prod:'ESTACIONAMIENTO',mes:3,tipo:'VENTA',u:1,m:36697},
+  {proy:'ERES',fase:'F2',prod:'DEPARTAMENTO',mes:1,tipo:'VENTA',u:5,m:1970642},
+  {proy:'ERES',fase:'F2',prod:'ESTACIONAMIENTO',mes:1,tipo:'VENTA',u:6,m:277982},
+  {proy:'ERES',fase:'F2',prod:'DEPOSITO',mes:1,tipo:'VENTA',u:4,m:14679},
+  {proy:'ERES',fase:'F2',prod:'DEPARTAMENTO',mes:2,tipo:'VENTA',u:4,m:1530275},
+  {proy:'ERES',fase:'F2',prod:'ESTACIONAMIENTO',mes:2,tipo:'VENTA',u:3,m:185872},
+  {proy:'ERES',fase:'F2',prod:'DEPARTAMENTO',mes:3,tipo:'VENTA',u:5,m:2419976},
+  {proy:'ERES',fase:'F2',prod:'DEPARTAMENTO',mes:3,tipo:'CAÍDA',u:1,m:399060},
+  {proy:'ERES',fase:'F2',prod:'ESTACIONAMIENTO',mes:3,tipo:'VENTA',u:11,m:420138},
+  {proy:'ERES',fase:'F2',prod:'ESTACIONAMIENTO',mes:3,tipo:'CAÍDA',u:6,m:268807},
+  {proy:'ERES',fase:'F2',prod:'DEPOSITO',mes:3,tipo:'VENTA',u:10,m:32294},
+  {proy:'ERES',fase:'F2',prod:'DEPOSITO',mes:3,tipo:'CAÍDA',u:4,m:16606},
+  {proy:'HARA',fase:'F5',prod:'DEPARTAMENTO',mes:1,tipo:'VENTA',u:14,m:4839450},
+  {proy:'HARA',fase:'F5',prod:'ESTACIONAMIENTO',mes:1,tipo:'VENTA',u:5,m:253211},
+  {proy:'HARA',fase:'F5',prod:'DEPARTAMENTO',mes:1,tipo:'CAÍDA',u:2,m:743578},
+  {proy:'HARA',fase:'F5',prod:'DEPARTAMENTO',mes:2,tipo:'VENTA',u:7,m:2595413},
+  {proy:'HARA',fase:'F5',prod:'ESTACIONAMIENTO',mes:2,tipo:'VENTA',u:4,m:178899},
+  {proy:'HARA',fase:'F5',prod:'DEPARTAMENTO',mes:2,tipo:'CAÍDA',u:2,m:616514},
+  {proy:'HARA',fase:'F5',prod:'ESTACIONAMIENTO',mes:2,tipo:'CAÍDA',u:1,m:88189},
+  {proy:'HARA',fase:'F5',prod:'DEPARTAMENTO',mes:3,tipo:'VENTA',u:9,m:2840367},
+  {proy:'HARA',fase:'F5',prod:'ESTACIONAMIENTO',mes:3,tipo:'VENTA',u:6,m:238034},
+  {proy:'HARA',fase:'F5',prod:'DEPOSITO',mes:3,tipo:'VENTA',u:3,m:0},
+  {proy:'HARA',fase:'F5',prod:'DEPARTAMENTO',mes:3,tipo:'CAÍDA',u:2,m:741083},
+  {proy:'ORUM',fase:'F1',prod:'DEPARTAMENTO',mes:1,tipo:'VENTA',u:4,m:1174312},
+  {proy:'ORUM',fase:'F1',prod:'ESTACIONAMIENTO',mes:1,tipo:'VENTA',u:4,m:171560},
+  {proy:'ORUM',fase:'F1',prod:'DEPARTAMENTO',mes:2,tipo:'VENTA',u:2,m:700917},
+  {proy:'ORUM',fase:'F1',prod:'DEPARTAMENTO',mes:3,tipo:'VENTA',u:4,m:1134075},
+  {proy:'ORUM',fase:'F1',prod:'DEPARTAMENTO',mes:3,tipo:'CAÍDA',u:3,m:1162385},
+  {proy:'ORUM',fase:'F1',prod:'ESTACIONAMIENTO',mes:3,tipo:'VENTA',u:3,m:128440},
+  {proy:'ORUM',fase:'F2',prod:'DEPARTAMENTO',mes:1,tipo:'VENTA',u:3,m:1289908},
+  {proy:'ORUM',fase:'F2',prod:'DEPARTAMENTO',mes:2,tipo:'VENTA',u:1,m:321101},
+  {proy:'ORUM',fase:'F2',prod:'LOCAL COMERCIAL',mes:2,tipo:'CAÍDA',u:1,m:739450},
+  {proy:'ORUM',fase:'F2',prod:'EST. COMERCIAL',mes:2,tipo:'CAÍDA',u:1,m:45872},
+  {proy:'ORUM',fase:'F2',prod:'DEPARTAMENTO',mes:3,tipo:'VENTA',u:1,m:536697},
+  {proy:'ORUM',fase:'F2',prod:'ESTACIONAMIENTO',mes:3,tipo:'VENTA',u:3,m:132477},
+  {proy:'QANTUA',fase:'F1',prod:'DEPARTAMENTO',mes:1,tipo:'VENTA',u:4,m:1722936},
+  {proy:'QANTUA',fase:'F1',prod:'DEPARTAMENTO',mes:1,tipo:'CAÍDA',u:3,m:1130275},
+  {proy:'QANTUA',fase:'F1',prod:'DEPARTAMENTO',mes:2,tipo:'VENTA',u:2,m:941284},
+  {proy:'QANTUA',fase:'F1',prod:'DEPARTAMENTO',mes:2,tipo:'CAÍDA',u:2,m:917431},
+  {proy:'QANTUA',fase:'F1',prod:'DEPARTAMENTO',mes:3,tipo:'VENTA',u:3,m:1274027},
+  {proy:'QANTUA',fase:'F1',prod:'DEPARTAMENTO',mes:3,tipo:'CAÍDA',u:3,m:1083441},
+  {proy:'QANTUA',fase:'F1',prod:'ESTACIONAMIENTO',mes:3,tipo:'VENTA',u:1,m:91743},
+  {proy:'QANTUA',fase:'F1',prod:'LOCAL COMERCIAL',mes:3,tipo:'VENTA',u:1,m:1178899},
+  {proy:'QANTUA',fase:'F1',prod:'LOCAL COMERCIAL',mes:3,tipo:'CAÍDA',u:1,m:1178899},
+  {proy:'QANTUA',fase:'F1',prod:'EST. COMERCIAL',mes:3,tipo:'VENTA',u:1,m:50459},
+  {proy:'QANTUA',fase:'F1',prod:'EST. COMERCIAL',mes:3,tipo:'CAÍDA',u:1,m:50459},
+  {proy:'QANTUA',fase:'F2',prod:'DEPARTAMENTO',mes:2,tipo:'VENTA',u:2,m:938532},
+  {proy:'QANTUA',fase:'F2',prod:'DEPARTAMENTO',mes:3,tipo:'VENTA',u:3,m:1103589},
+  {proy:'QANTUA',fase:'F2',prod:'ESTACIONAMIENTO',mes:3,tipo:'VENTA',u:1,m:73394},
+  {proy:'QANTUA',fase:'F2',prod:'LOCAL COMERCIAL',mes:3,tipo:'VENTA',u:2,m:2214193},
+  {proy:'QANTUA',fase:'F2',prod:'EST. COMERCIAL',mes:3,tipo:'VENTA',u:2,m:111927},
+  {proy:'QANTUA',fase:'F3',prod:'DEPARTAMENTO',mes:1,tipo:'VENTA',u:3,m:1313761},
+  {proy:'QANTUA',fase:'F3',prod:'DEPARTAMENTO',mes:2,tipo:'VENTA',u:2,m:837615},
+  {proy:'QANTUA',fase:'F3',prod:'DEPARTAMENTO',mes:3,tipo:'VENTA',u:3,m:1403804},
+  {proy:'QANTUA',fase:'F3',prod:'ESTACIONAMIENTO',mes:3,tipo:'VENTA',u:2,m:151376},
+  {proy:'QANTUA',fase:'F3',prod:'LOCAL COMERCIAL',mes:3,tipo:'VENTA',u:1,m:1014224},
+  {proy:'QANTUA',fase:'F3',prod:'EST. COMERCIAL',mes:3,tipo:'VENTA',u:1,m:55963},
+];
+
+const BP={
+  'ELANT|F1|ESTACIONAMIENTO':3,'ELANT|F2|DEPARTAMENTO':12,'ELANT|F2|ESTACIONAMIENTO':4,'ELANT|F2|DEPOSITO':9,
+  'ELANT|F3|DEPARTAMENTO':9,'ELANT|F3|ESTACIONAMIENTO':6,'ELANT|F3|DEPOSITO':9,
+  'HARA|F5|DEPARTAMENTO':21,'HARA|F5|ESTACIONAMIENTO':10,'HARA|F5|DEPOSITO':4,
+  'QANTUA|F1|DEPARTAMENTO':2,'QANTUA|F1|ESTACIONAMIENTO':4,
+  'QANTUA|F2|DEPARTAMENTO':11,'QANTUA|F2|ESTACIONAMIENTO':9,'QANTUA|F2|LOCAL COMERCIAL':3,
+  'QANTUA|F3|DEPARTAMENTO':13,'QANTUA|F3|ESTACIONAMIENTO':3,
+};
+
+const PROD_PILL={'DEPARTAMENTO':'pill-d','ESTACIONAMIENTO':'pill-e','DEPOSITO':'pill-a','LOCAL COMERCIAL':'pill-l','EST. COMERCIAL':'pill-ec'};
+
+function fmtN(n){return Math.round(n).toLocaleString('es-PE')}
+function fmtP(v){return v===null?'—':v.toFixed(1)+'%'}
+
+const selProy=document.getElementById('fProy'),selFase=document.getElementById('fFase');
+const selProd=document.getElementById('fProd'),selTipo=document.getElementById('fTipo'),selMes=document.getElementById('fMes');
+
+[...new Set(RAW.map(r=>r.proy))].sort().forEach(v=>{const o=document.createElement('option');o.value=v;o.textContent=v;selProy.appendChild(o)});
+[...new Set(RAW.map(r=>r.fase))].sort().forEach(v=>{const o=document.createElement('option');o.value=v;o.textContent=v;selFase.appendChild(o)});
+[...new Set(RAW.map(r=>r.prod))].sort().forEach(v=>{const o=document.createElement('option');o.value=v;o.textContent=v;selProd.appendChild(o)});
+
+function getFiltered(){
+  const vP=selProy.value,vF=selFase.value,vPr=selProd.value,vT=selTipo.value,vM=+selMes.value;
+  return RAW.filter(r=>(!vP||r.proy===vP)&&(!vF||r.fase===vF)&&(!vPr||r.prod===vPr)&&(!vT||r.tipo===vT)&&(!vM||r.mes===vM));
+}
+
+let cMes=null,cProy=null;
+
+function render(){
+  const data=getFiltered();
+  const V=data.filter(r=>r.tipo==='VENTA'),C=data.filter(r=>r.tipo==='CAÍDA');
+  const totV=V.reduce((a,r)=>a+r.u,0),totC=C.reduce((a,r)=>a+r.u,0);
+  const totMV=V.reduce((a,r)=>a+r.m,0),totMC=C.reduce((a,r)=>a+r.m,0);
+  const netas=totV-totC,netaM=totMV-totMC;
+  const tasa=totV>0?Math.round(totC/totV*100):0;
+
+  document.getElementById('kpis').innerHTML=`
+    <div class="kpi" style="--kpi-color:#0C3D7A">
+      <div class="kpi-label">Ventas brutas</div>
+      <div class="kpi-value" style="color:#0C3D7A">${totV}</div>
+      <div class="kpi-sub">S/ ${fmtN(totMV)}</div>
+    </div>
+    <div class="kpi" style="--kpi-color:#8B1A1A">
+      <div class="kpi-label">Caídas</div>
+      <div class="kpi-value" style="color:#8B1A1A">${totC}</div>
+      <div class="kpi-sub">S/ ${fmtN(totMC)}</div>
+    </div>
+    <div class="kpi" style="--kpi-color:${netas>=0?'#2D6A1F':'#8B1A1A'}">
+      <div class="kpi-label">Ventas netas</div>
+      <div class="kpi-value" style="color:${netas>=0?'#2D6A1F':'#8B1A1A'}">${netas}</div>
+      <div class="kpi-sub">S/ ${fmtN(netaM)}</div>
+    </div>
+    <div class="kpi" style="--kpi-color:${tasa<=20?'#2D6A1F':tasa<=35?'#7A4A00':'#8B1A1A'}">
+      <div class="kpi-label">Tasa de caída</div>
+      <div class="kpi-value" style="color:${tasa<=20?'#2D6A1F':tasa<=35?'#7A4A00':'#8B1A1A'}">${tasa}%</div>
+      <div class="kpi-sub">${[...new Set(data.map(r=>r.proy))].length} proyectos activos</div>
+    </div>
+  `;
+
+  if(cMes)cMes.destroy();
+  const vM=[1,2,3].map(m=>data.filter(r=>r.mes===m&&r.tipo==='VENTA').reduce((a,r)=>a+r.u,0));
+  const cM=[1,2,3].map(m=>data.filter(r=>r.mes===m&&r.tipo==='CAÍDA').reduce((a,r)=>a+r.u,0));
+  cMes=new Chart(document.getElementById('cMes'),{type:'bar',
+    data:{labels:['Enero','Febrero','Marzo'],datasets:[
+      {label:'Ventas',data:vM,backgroundColor:'#2D6A1F',borderRadius:4},
+      {label:'Caídas',data:cM,backgroundColor:'#C0392B',borderRadius:4}
+    ]},
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},
+      scales:{x:{ticks:{font:{size:11},color:'#6B6760'},grid:{display:false}},
+              y:{ticks:{font:{size:10},color:'#6B6760'},grid:{color:'rgba(0,0,0,0.05)'}}}
+    }
+  });
+
+  if(cProy)cProy.destroy();
+  const proyKeys=[...new Set(data.map(r=>r.proy+' '+r.fase))].sort();
+  const netsByProy=proyKeys.map(pk=>{
+    const[p,f]=pk.split(' ');
+    const pV=data.filter(r=>r.proy===p&&r.fase===f&&r.tipo==='VENTA').reduce((a,r)=>a+r.u,0);
+    const pC=data.filter(r=>r.proy===p&&r.fase===f&&r.tipo==='CAÍDA').reduce((a,r)=>a+r.u,0);
+    return pV-pC;
+  });
+  const barColors=netsByProy.map(n=>n>=0?'#0C3D7A':'#C0392B');
+  cProy=new Chart(document.getElementById('cProy'),{type:'bar',
+    data:{labels:proyKeys,datasets:[{label:'Netas',data:netsByProy,backgroundColor:barColors,borderRadius:4}]},
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},
+      scales:{x:{ticks:{font:{size:10},color:'#6B6760'},grid:{display:false}},
+              y:{ticks:{font:{size:10},color:'#6B6760'},grid:{color:'rgba(0,0,0,0.05)'}}}
+    }
+  });
+
+  renderTable(data);
+}
+
+function renderTable(data){
+  document.getElementById('rowCount').textContent=data.length+' registros';
+  if(!data.length){
+    document.getElementById('tblBody').innerHTML='<tr><td colspan="11" class="empty-state">Sin registros para los filtros seleccionados.</td></tr>';
+    document.getElementById('tblFoot').innerHTML='';
+    return;
+  }
+
+  const groups={};
+  data.forEach(r=>{
+    const k=`${r.proy}|${r.fase}|${r.prod}|${r.mes}|${r.tipo}`;
+    if(!groups[k])groups[k]={...r,u:0,m:0};
+    groups[k].u+=r.u;groups[k].m+=r.m;
+  });
+  const rows=Object.values(groups).sort((a,b)=>a.proy.localeCompare(b.proy)||a.fase.localeCompare(b.fase)||a.mes-b.mes||a.prod.localeCompare(b.prod));
+
+  const proyFases=[...new Set(rows.map(r=>`${r.proy}|${r.fase}`))];
+  let html='';
+
+  proyFases.forEach(pk=>{
+    const[proy,fase]=pk.split('|');
+    const pRows=rows.filter(r=>r.proy===proy&&r.fase===fase);
+    const pV=pRows.filter(r=>r.tipo==='VENTA').reduce((a,r)=>a+r.u,0);
+    const pC=pRows.filter(r=>r.tipo==='CAÍDA').reduce((a,r)=>a+r.u,0);
+    const pNet=pV-pC;
+    const pMnet=pRows.filter(r=>r.tipo==='VENTA').reduce((a,r)=>a+r.m,0)-pRows.filter(r=>r.tipo==='CAÍDA').reduce((a,r)=>a+r.m,0);
+    const bpKeys=[...new Set(pRows.map(r=>`${proy}|${fase}|${r.prod}`))];
+    const totBP=bpKeys.reduce((a,k)=>a+(BP[k]||0),0);
+    const cumpl=totBP>0?Math.round(pNet/totBP*100):null;
+    const cc=cumpl===null?'var(--text3)':cumpl>=100?'#2D6A1F':cumpl>=60?'#7A4A00':'#8B1A1A';
+
+    pRows.forEach((r,i)=>{
+      const bpKey=`${proy}|${fase}|${r.prod}`;
+      const bp=BP[bpKey]||0;
+      const rNet=pRows.filter(x=>x.prod===r.prod&&x.tipo==='VENTA').reduce((a,x)=>a+x.u,0)
+                -pRows.filter(x=>x.prod===r.prod&&x.tipo==='CAÍDA').reduce((a,x)=>a+x.u,0);
+      const barW=bp>0?Math.min(Math.round(Math.abs(rNet)/bp*100),100):0;
+      const barC=rNet>=0?'#2D6A1F':'#C0392B';
+      html+=`<tr>
+        <td class="tl">${i===0?`<strong>${proy}</strong>`:''}</td>
+        <td class="tl">${i===0?`<span style="font-family:var(--mono);font-size:11px;color:var(--text2)">${fase}</span>`:''}</td>
+        <td class="tl"><span class="pill ${PROD_PILL[r.prod]||'pill-d'}">${r.prod}</span></td>
+        <td><span style="font-family:var(--mono);font-size:11px">${MESES[r.mes]}</span></td>
+        <td><span class="pill ${r.tipo==='VENTA'?'pill-v':'pill-c'}">${r.tipo}</span></td>
+        <td class="${r.tipo==='VENTA'?'val-pos':'val-neg'}">${r.tipo==='CAÍDA'?'−':''}${r.u}</td>
+        <td style="font-family:var(--mono);font-size:11px">S/ ${fmtN(r.m)}</td>
+        <td class="${rNet>=0?'val-pos':'val-neg'}">${rNet>=0?'+':''}${rNet}<span class="bar-mini"><span class="bar-fill" style="width:${barW}%;background:${barC}"></span></span></td>
+        <td class="val-neu" style="font-family:var(--mono);font-size:11px">${bp||'—'}</td>
+        <td style="color:${cc};font-weight:500">${i===0&&cumpl!==null?cumpl+'%':'—'}</td>
+        <td class="${pNet>=0?'val-pos':'val-neg'}">${i===0?`${pNet>=0?'+':''}${pNet}`:''}</td>
+      </tr>`;
+    });
+
+    html+=`<tr class="sub-row">
+      <td class="tl" colspan="3">Subtotal ${proy} ${fase}</td>
+      <td colspan="2"></td>
+      <td><span style="color:#0C3D7A">${pV}V</span> / <span style="color:#8B1A1A">${pC}C</span></td>
+      <td style="font-family:var(--mono);font-size:11px">S/ ${fmtN(pMnet)}</td>
+      <td class="${pNet>=0?'val-pos':'val-neg'}">${pNet>=0?'+':''}${pNet}</td>
+      <td style="font-family:var(--mono);color:var(--text3)">${totBP||'—'}</td>
+      <td style="color:${cc}">${cumpl!==null?cumpl+'%':'—'}</td>
+      <td class="${pNet>=0?'val-pos':'val-neg'}">${pNet>=0?'+':''}${pNet}</td>
+    </tr>`;
+  });
+
+  document.getElementById('tblBody').innerHTML=html;
+
+  const totV=data.filter(r=>r.tipo==='VENTA').reduce((a,r)=>a+r.u,0);
+  const totC=data.filter(r=>r.tipo==='CAÍDA').reduce((a,r)=>a+r.u,0);
+  const totNet=totV-totC;
+  const totM=data.filter(r=>r.tipo==='VENTA').reduce((a,r)=>a+r.m,0)-data.filter(r=>r.tipo==='CAÍDA').reduce((a,r)=>a+r.m,0);
+  const allBPKeys=[...new Set(data.map(r=>`${r.proy}|${r.fase}|${r.prod}`))];
+  const totBP=allBPKeys.reduce((a,k)=>a+(BP[k]||0),0);
+  const totCumpl=totBP>0?Math.round(totNet/totBP*100):null;
+  document.getElementById('tblFoot').innerHTML=`<tr>
+    <td class="tl" colspan="5">Total general · 1Q 2026</td>
+    <td>${totV}V / ${totC}C</td>
+    <td style="font-family:var(--mono)">S/ ${fmtN(totM)}</td>
+    <td>${totNet>=0?'+':''}${totNet}</td>
+    <td style="font-family:var(--mono)">${totBP||'—'}</td>
+    <td>${totCumpl!==null?totCumpl+'%':'—'}</td>
+    <td>${totNet>=0?'+':''}${totNet}</td>
+  </tr>`;
+}
+
+function resetFilters(){selProy.value='';selFase.value='';selProd.value='';selTipo.value='';selMes.value='0';render();}
+[selProy,selFase,selProd,selTipo,selMes].forEach(s=>s.addEventListener('change',render));
+render();
+</script>
+</body>
+</html>
